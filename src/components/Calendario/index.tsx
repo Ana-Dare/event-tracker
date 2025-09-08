@@ -16,17 +16,27 @@ interface IKalendEvento {
 
 const Calendario: React.FC = () => {
   const eventosKalend = new Map<string, IKalendEvento[]>();
-  const eventos = useListaDeEventos()
+  const eventos = useListaDeEventos();
   const atualizarEvento = useAtualizarEvento();
   eventos.forEach((evento) => {
-    const chave = evento.inicio.toISOString().slice(0, 10);
+    const inicio = new Date(evento.inicio);
+    const fim = new Date(evento.fim);
+
+    if (isNaN(inicio.getTime()) || isNaN(fim.getTime())) {
+      console.warn("Data inválida:", evento);
+      return; // pula esse evento
+    }
+
+    const chave = inicio.toISOString().slice(0, 10);
+
     if (!eventosKalend.has(chave)) {
       eventosKalend.set(chave, []);
     }
+
     eventosKalend.get(chave)?.push({
       id: evento.id,
-      startAt: evento.inicio.toISOString(),
-      endAt: evento.fim.toISOString(),
+      startAt: inicio.toISOString(),
+      endAt: fim.toISOString(),
       summary: evento.descricao,
       color: "blue",
     });

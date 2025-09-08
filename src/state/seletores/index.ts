@@ -1,5 +1,6 @@
 import { selector } from "recoil";
 import { filtroDeEventos, listaDeEventosState } from "../atom";
+import { IEvento } from "../../interfaces/IEvento";
 
 export const eventosFiltradosState = selector({
   key: "eventosFiltradosState",
@@ -18,4 +19,17 @@ export const eventosFiltradosState = selector({
     return eventos
   },
 });
+
+export const eventosAsync = selector({
+    key: 'eventosAsync',
+    get: async () => {
+        const res = await fetch('http://localhost:5001/eventos')
+        const data: IEvento[] = await res.json()
+        return data.map(evento => ({
+            ...evento,
+            inicio: new Date(evento.inicio),
+            fim: new Date(evento.fim)
+        }))
+    }
+})
 
